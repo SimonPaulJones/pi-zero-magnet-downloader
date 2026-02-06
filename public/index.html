@@ -63,6 +63,65 @@
       background: var(--panel-2);
       color: var(--muted);
       border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 320px;
+      padding: 10px 12px;
+    }
+
+    .chip-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+    }
+
+    .chip-health {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #64748b;
+    }
+
+    .chip-disk {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 180px;
+      flex: 1 1 auto;
+    }
+
+    .disk-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .disk-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      overflow: hidden;
+    }
+
+    .disk-bar span {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: var(--accent);
+      transition: width 250ms ease;
+    }
+
+    .disk-low .disk-bar span {
+      background: var(--danger);
     }
 
     form {
@@ -162,7 +221,20 @@
         <h1>Torrent Manager</h1>
         <div class="muted">Manage your downloads on pi-zero</div>
       </div>
-      <div class="status-chip" id="health">Checking…</div>
+      <div class="status-chip" id="status-chip">
+        <div class="chip-health">
+          <span class="dot" id="health-dot"></span>
+          <span id="health">Checking…</span>
+        </div>
+        <div class="chip-divider"></div>
+        <div class="chip-disk" id="disk-chip">
+          <div class="disk-line">
+            <span class="muted">Disk free</span>
+            <span id="disk-text">—</span>
+          </div>
+          <div class="disk-bar"><span id="disk-bar-fill"></span></div>
+        </div>
+      </div>
     </header>
 
     <form id="magnet-form">
@@ -196,6 +268,10 @@
     const addBtn = document.getElementById("add-btn");
     const tbody = document.getElementById("torrent-body");
     const health = document.getElementById("health");
+    const healthDot = document.getElementById("health-dot");
+    const diskText = document.getElementById("disk-text");
+    const diskFill = document.getElementById("disk-bar-fill");
+    const diskChip = document.getElementById("disk-chip");
 
     const formatBytes = (bytes) => {
       if (!bytes) return "0 B";
@@ -274,11 +350,33 @@
         const data = await response.json();
         if (data.ok) {
           health.textContent = `Online • ${data.hostname}`;
-          health.style.color = "#22c55e";
+          health.style.color = "#e5e7eb";
+          healthDot.style.background = "#22c55e";
         }
       } catch (error) {
         health.textContent = "Offline";
-        health.style.color = "#f87171";
+        health.style.color = "#e5e7eb";
+        healthDot.style.background = "#f87171";
+      }
+    };
+
+    const fetchDisk = async () => {
+      try {
+        const response = await fetch("/api/disk");
+        const data = await response.json();
+        if (!data.ok) return;
+
+        const available = Number(data.availableBytes || 0);
+        const total = Number(data.totalBytes || 0);
+        const freeFraction = total > 0 ? available / total : 0;
+
+        diskText.textContent = `${formatBytes(available)} / ${formatBytes(total)}`;
+        diskFill.style.width = `${Math.max(0, Math.min(100, freeFraction * 100)).toFixed(1)}%`;
+
+        const low = freeFraction > 0 && freeFraction < 0.1;
+        diskChip.classList.toggle("disk-low", low);
+      } catch (error) {
+        // ignore
       }
     };
 
@@ -319,7 +417,9 @@
 
     checkHealth();
     fetchTorrents();
+    fetchDisk();
     setInterval(fetchTorrents, 4000);
+    setInterval(fetchDisk, 4000);
     setInterval(checkHealth, 15000);
   </script>
 </body>

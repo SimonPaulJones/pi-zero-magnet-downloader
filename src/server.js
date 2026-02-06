@@ -1,6 +1,7 @@
 const path = require("path");
 const fs = require("fs");
 const os = require("os");
+const { execFile } = require("child_process");
 const express = require("express");
 const Transmission = require("transmission");
 
@@ -123,6 +124,42 @@ const stopCompletedTorrents = async () => {
   await Promise.all(completed.map((torrent) => stopTorrent(torrent.id)));
 };
 
+const getDiskStats = (directoryPath) =>
+  new Promise((resolve, reject) => {
+    execFile("df", ["-kP", directoryPath], (error, stdout) => {
+      if (error) {
+        reject(error);
+        return;
+      }
+
+      const lines = String(stdout).trim().split("\n");
+      if (lines.length < 2) {
+        reject(new Error("Unexpected df output"));
+        return;
+      }
+
+      const fields = lines[1].trim().split(/\s+/);
+      // Filesystem 1024-blocks Used Available Capacity Mounted on
+      if (fields.length < 6) {
+        reject(new Error("Unexpected df output fields"));
+        return;
+      }
+
+      const totalKiB = Number(fields[1]);
+      const usedKiB = Number(fields[2]);
+      const availableKiB = Number(fields[3]);
+      const mountPoint = fields.slice(5).join(" ");
+
+      resolve({
+        directory: directoryPath,
+        mountPoint,
+        totalBytes: totalKiB * 1024,
+        usedBytes: usedKiB * 1024,
+        availableBytes: availableKiB * 1024,
+      });
+    });
+  });
+
 app.get("/api/torrents", async (req, res) => {
   try {
     const torrents = await fetchTorrents();
@@ -194,6 +231,15 @@ app.delete("/api/torrents/:id", async (req, res) => {
 
 app.get("/api/health", (req, res) => {
   res.json({ ok: true, hostname: os.hostname() });
+});
+
+app.get("/api/disk", async (req, res) => {
+  try {
+    const stats = await getDiskStats(DATA_DIR);
+    res.json({ ok: true, ...stats });
+  } catch (error) {
+    res.status(500).json({ ok: false, error: "Failed to read disk stats", details: error.message });
+  }
 });
 
 const start = async () => {
