@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Torrent Manager</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0f14;
+      --panel: #121822;
+      --panel-2: #0f141c;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --danger: #f87171;
+      --border: #1f2937;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 16px;
+    }
+
+    .container {
+      width: min(960px, 100%);
+      background: var(--panel);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 24px;
+      box-shadow: 0 30px 60px rgba(2, 6, 23, 0.4);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin: 0;
+    }
+
+    .status-chip {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    form {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+    }
+
+    button {
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #04120a;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--panel-2);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    th {
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .progress {
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      overflow: hidden;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+      width: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .action-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      padding: 6px 10px;
+    }
+
+    .danger {
+      border-color: rgba(248, 113, 113, 0.5);
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Torrent Manager</h1>
+        <div class="muted">Manage your downloads on pi-zero</div>
+      </div>
+      <div class="status-chip" id="health">Checking…</div>
+    </header>
+
+    <form id="magnet-form">
+      <input type="text" id="magnet-input" placeholder="Paste magnet link" autocomplete="off" required />
+      <button type="submit" id="add-btn">Add torrent</button>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Status</th>
+          <th>Progress</th>
+          <th>Speed</th>
+          <th>Size</th>
+          <th>ETA</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="torrent-body">
+        <tr>
+          <td colspan="7" class="muted">No torrents added yet.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const form = document.getElementById("magnet-form");
+    const input = document.getElementById("magnet-input");
+    const addBtn = document.getElementById("add-btn");
+    const tbody = document.getElementById("torrent-body");
+    const health = document.getElementById("health");
+
+    const formatBytes = (bytes) => {
+      if (!bytes) return "0 B";
+      const units = ["B", "KB", "MB", "GB", "TB"];
+      let index = 0;
+      let value = bytes;
+      while (value >= 1024 && index < units.length - 1) {
+        value /= 1024;
+        index += 1;
+      }
+      return `${value.toFixed(1)} ${units[index]}`;
+    };
+
+    const formatSpeed = (bytes) => {
+      if (!bytes) return "-";
+      return `${formatBytes(bytes)}/s`;
+    };
+
+    const formatEta = (eta) => {
+      if (!eta || eta < 0) return "-";
+      const hours = Math.floor(eta / 3600);
+      const minutes = Math.floor((eta % 3600) / 60);
+      const seconds = eta % 60;
+      if (hours > 0) return `${hours}h ${minutes}m`;
+      if (minutes > 0) return `${minutes}m ${seconds}s`;
+      return `${seconds}s`;
+    };
+
+    const renderTorrents = (torrents) => {
+      tbody.innerHTML = "";
+      if (!torrents.length) {
+        const row = document.createElement("tr");
+        row.innerHTML = `<td colspan="7" class="muted">No torrents added yet.</td>`;
+        tbody.appendChild(row);
+        return;
+      }
+
+      torrents.forEach((torrent) => {
+        const row = document.createElement("tr");
+        const progress = Math.round(torrent.percentDone * 100);
+        const size = torrent.sizeWhenDone || torrent.totalSize;
+        row.innerHTML = `
+          <td>${torrent.name}</td>
+          <td>${torrent.status}</td>
+          <td>
+            <div class="progress"><span style="width: ${progress}%"></span></div>
+            <div class="muted">${progress}%</div>
+          </td>
+          <td>
+            <div>${formatSpeed(torrent.rateDownload)}</div>
+            <div class="muted">Up ${formatSpeed(torrent.rateUpload)}</div>
+          </td>
+          <td>${formatBytes(size)}</td>
+          <td>${formatEta(torrent.eta)}</td>
+          <td>
+            <button class="action-btn danger" data-id="${torrent.id}">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    };
+
+    const fetchTorrents = async () => {
+      try {
+        const response = await fetch("/api/torrents");
+        const data = await response.json();
+        renderTorrents(data.torrents || []);
+      } catch (error) {
+        console.error("Failed to load torrents", error);
+      }
+    };
+
+    const checkHealth = async () => {
+      try {
+        const response = await fetch("/api/health");
+        const data = await response.json();
+        if (data.ok) {
+          health.textContent = `Online • ${data.hostname}`;
+          health.style.color = "#22c55e";
+        }
+      } catch (error) {
+        health.textContent = "Offline";
+        health.style.color = "#f87171";
+      }
+    };
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const magnetLink = input.value.trim();
+      if (!magnetLink) return;
+
+      addBtn.disabled = true;
+      try {
+        await fetch("/api/torrents", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ magnetLink }),
+        });
+        input.value = "";
+        await fetchTorrents();
+      } catch (error) {
+        console.error("Failed to add torrent", error);
+      } finally {
+        addBtn.disabled = false;
+      }
+    });
+
+    tbody.addEventListener("click", async (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      const id = button.getAttribute("data-id");
+      if (!id) return;
+
+      try {
+        await fetch(`/api/torrents/${id}`, { method: "DELETE" });
+        await fetchTorrents();
+      } catch (error) {
+        console.error("Failed to delete torrent", error);
+      }
+    });
+
+    checkHealth();
+    fetchTorrents();
+    setInterval(fetchTorrents, 4000);
+    setInterval(checkHealth, 15000);
+  </script>
+</body>
+</html>

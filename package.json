@@ -1,0 +1,14 @@
+{
+  "name": "torrent-manager",
+  "version": "1.0.0",
+  "description": "Lightweight web UI for managing Transmission downloads on a Pi Zero.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "NODE_ENV=development node src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "transmission": "^0.4.9"
+  }
+}

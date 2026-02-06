@@ -1,0 +1,21 @@
+[Unit]
+Description=Torrent Manager Web UI
+After=network-online.target transmission-daemon.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=simon
+WorkingDirectory=/home/simon/projects/torrent-manager
+ExecStart=/usr/bin/node /home/simon/projects/torrent-manager/src/server.js
+Restart=on-failure
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+Environment=NODE_ENV=production
+Environment=PORT=80
+Environment=TORRENT_DATA_DIR=/srv/torrents
+Environment=STATE_DIR=/var/lib/torrent-manager
+Environment=TRANSMISSION_HOST=127.0.0.1
+
+[Install]
+WantedBy=multi-user.target
