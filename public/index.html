@@ -103,6 +103,131 @@
       display: flex;
       justify-content: space-between;
       gap: 10px;
+      align-items: center;
+    }
+
+    .disk-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .icon-btn:hover {
+      border-color: rgba(148, 163, 184, 0.65);
+      background: rgba(15, 23, 42, 0.35);
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+      opacity: 0.9;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      width: min(860px, 100%);
+      max-height: min(80vh, 760px);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 30px 60px rgba(2, 6, 23, 0.55);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .modal-body {
+      padding: 12px 16px 16px;
+      overflow: auto;
+    }
+
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .file-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .file-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .truncate {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-actions {
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      flex: 0 0 auto;
+    }
+
+    a.action-btn {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .disk-bar {
@@ -208,9 +333,133 @@
       padding: 6px 10px;
     }
 
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .torrent-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+
+    .action-icon {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .action-icon:hover {
+      border-color: rgba(148, 163, 184, 0.65);
+      background: rgba(15, 23, 42, 0.35);
+    }
+
+    .action-icon:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .action-icon svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+      opacity: 0.92;
+    }
+
     .danger {
       border-color: rgba(248, 113, 113, 0.5);
       color: var(--danger);
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stack form {
+      margin-bottom: 0;
+    }
+
+    .results {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .results-header {
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .results-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex: 0 0 auto;
+    }
+
+    .results-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .result-row {
+      display: grid;
+      grid-template-columns: 1fr 110px 120px;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .result-row:last-child {
+      border-bottom: none;
+    }
+
+    .result-title {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .truncate {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.4);
+      justify-content: center;
     }
   </style>
 </head>
@@ -230,12 +479,56 @@
         <div class="chip-disk" id="disk-chip">
           <div class="disk-line">
             <span class="muted">Disk free</span>
-            <span id="disk-text">—</span>
+            <span class="disk-actions">
+              <span id="disk-text">—</span>
+              <button class="icon-btn" id="downloads-btn" type="button" title="Manage downloads" aria-label="Manage downloads">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm0 2.5L18.5 9H14zM6 20V4h7v6h6v10z"/>
+                </svg>
+              </button>
+            </span>
           </div>
           <div class="disk-bar"><span id="disk-bar-fill"></span></div>
         </div>
       </div>
     </header>
+
+    <div class="modal-overlay" id="downloads-overlay" role="presentation">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="downloads-title">
+        <div class="modal-header">
+          <div>
+            <div class="modal-title" id="downloads-title">Downloads</div>
+            <div class="muted" id="downloads-subtitle">Loading…</div>
+          </div>
+          <div class="file-actions">
+            <button class="action-btn" id="downloads-refresh" type="button">Refresh</button>
+            <button class="action-btn" id="downloads-close" type="button">Close</button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <div class="file-list" id="downloads-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <form id="search-form">
+        <input type="text" id="search-input" placeholder="Search torrents" autocomplete="off" required />
+        <button type="submit" id="search-btn">Search</button>
+      </form>
+
+      <div class="results" id="search-results" style="display: none;">
+        <div class="results-header">
+          <div class="muted" id="results-title">Results</div>
+          <div class="results-actions">
+            <button class="action-btn" id="results-prev" type="button" disabled>Prev 5</button>
+            <button class="action-btn" id="results-next" type="button" disabled>Next 5</button>
+            <button class="action-btn" id="results-clear" type="button">Clear</button>
+          </div>
+        </div>
+        <div class="results-list" id="results-list"></div>
+      </div>
+    </div>
 
     <form id="magnet-form">
       <input type="text" id="magnet-input" placeholder="Paste magnet link" autocomplete="off" required />
@@ -272,6 +565,32 @@
     const diskText = document.getElementById("disk-text");
     const diskFill = document.getElementById("disk-bar-fill");
     const diskChip = document.getElementById("disk-chip");
+    const downloadsBtn = document.getElementById("downloads-btn");
+    const downloadsOverlay = document.getElementById("downloads-overlay");
+    const downloadsList = document.getElementById("downloads-list");
+    const downloadsClose = document.getElementById("downloads-close");
+    const downloadsRefresh = document.getElementById("downloads-refresh");
+    const downloadsSubtitle = document.getElementById("downloads-subtitle");
+
+    const searchForm = document.getElementById("search-form");
+    const searchInput = document.getElementById("search-input");
+    const searchBtn = document.getElementById("search-btn");
+    const resultsBox = document.getElementById("search-results");
+    const resultsTitle = document.getElementById("results-title");
+    const resultsList = document.getElementById("results-list");
+    const resultsClear = document.getElementById("results-clear");
+    const resultsPrev = document.getElementById("results-prev");
+    const resultsNext = document.getElementById("results-next");
+
+    const SEARCH_PAGE_SIZE = 5;
+    const searchState = {
+      query: "",
+      offset: 0,
+      limit: SEARCH_PAGE_SIZE,
+      total: 0,
+      hasPrev: false,
+      hasNext: false,
+    };
 
     const formatBytes = (bytes) => {
       if (!bytes) return "0 B";
@@ -300,6 +619,183 @@
       return `${seconds}s`;
     };
 
+    const formatDateTime = (epochMs) => {
+      if (!epochMs) return "";
+      try {
+        return new Date(epochMs).toLocaleString();
+      } catch (error) {
+        return "";
+      }
+    };
+
+    const setDownloadsOpen = (open) => {
+      downloadsOverlay.classList.toggle("open", Boolean(open));
+    };
+
+    const renderDownloads = (items) => {
+      downloadsList.innerHTML = "";
+
+      if (!items || !items.length) {
+        const empty = document.createElement("div");
+        empty.className = "file-row";
+        empty.innerHTML = `
+          <div class="file-meta">
+            <div class="truncate">No downloads found.</div>
+            <div class="muted">Nothing in the base folder yet.</div>
+          </div>
+          <div class="file-actions">
+            <button class="action-btn" disabled>Download</button>
+            <button class="action-btn danger" disabled>Delete</button>
+          </div>
+        `;
+        downloadsList.appendChild(empty);
+        return;
+      }
+
+      items.forEach((item) => {
+        const name = String(item.name || "");
+        const type = String(item.type || "other");
+        const mtime = formatDateTime(Number(item.mtimeMs || 0));
+        const sizeBytes = Number(item.sizeBytes || 0);
+        const metaBits = [type === "directory" ? "folder" : type, mtime].filter(Boolean);
+        if (type === "file" && sizeBytes > 0) {
+          metaBits.unshift(formatBytes(sizeBytes));
+        }
+
+        const row = document.createElement("div");
+        row.className = "file-row";
+
+        const encoded = encodeURIComponent(name);
+        row.innerHTML = `
+          <div class="file-meta">
+            <div class="truncate">${name}</div>
+            <div class="muted">${metaBits.join(" • ")}</div>
+          </div>
+          <div class="file-actions">
+            <a class="action-btn" href="/api/downloads/${encoded}/download" rel="noopener">Download</a>
+            <button class="action-btn danger" type="button" data-delete="${encoded}">Delete</button>
+          </div>
+        `;
+
+        downloadsList.appendChild(row);
+      });
+    };
+
+    const loadDownloads = async () => {
+      downloadsSubtitle.textContent = "Loading…";
+      downloadsList.innerHTML = "";
+
+      try {
+        const response = await fetch("/api/downloads");
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data || !data.ok) {
+          downloadsSubtitle.textContent = "Failed to load.";
+          renderDownloads([]);
+          return;
+        }
+
+        downloadsSubtitle.textContent = data.baseDir ? `Base: ${data.baseDir}` : "";
+        renderDownloads(data.items || []);
+      } catch (error) {
+        downloadsSubtitle.textContent = "Failed to load.";
+        renderDownloads([]);
+      }
+    };
+
+    const showResults = () => {
+      resultsBox.style.display = "block";
+    };
+
+    const hideResults = () => {
+      resultsBox.style.display = "none";
+      resultsList.innerHTML = "";
+      resultsTitle.textContent = "Results";
+      resultsPrev.disabled = true;
+      resultsNext.disabled = true;
+      searchState.query = "";
+      searchState.offset = 0;
+      searchState.total = 0;
+      searchState.hasPrev = false;
+      searchState.hasNext = false;
+    };
+
+    const renderSearchResults = (query, results, errorMessage, meta) => {
+      resultsList.innerHTML = "";
+      showResults();
+
+      const offset = meta && Number.isFinite(meta.offset) ? meta.offset : 0;
+      const limit = meta && Number.isFinite(meta.limit) ? meta.limit : SEARCH_PAGE_SIZE;
+      const total = meta && Number.isFinite(meta.total) ? meta.total : 0;
+      const hasPrev = meta && typeof meta.hasPrev === "boolean" ? meta.hasPrev : offset > 0;
+      const hasNext = meta && typeof meta.hasNext === "boolean" ? meta.hasNext : offset + limit < total;
+
+      searchState.query = query;
+      searchState.offset = offset;
+      searchState.limit = limit;
+      searchState.total = total;
+      searchState.hasPrev = hasPrev;
+      searchState.hasNext = hasNext;
+
+      resultsPrev.disabled = !hasPrev;
+      resultsNext.disabled = !hasNext;
+
+      if (errorMessage) {
+        resultsTitle.textContent = `Results • ${query}`;
+        const row = document.createElement("div");
+        row.className = "result-row";
+        row.innerHTML = `
+          <div class="result-title">
+            <div class="truncate">${errorMessage}</div>
+            <div class="muted">Search may not be configured on the server.</div>
+          </div>
+          <div class="pill">—</div>
+          <button class="action-btn" disabled> Add </button>
+        `;
+        resultsList.appendChild(row);
+        return;
+      }
+
+      if (total > 0 && results && results.length) {
+        const start = Math.min(total, offset + 1);
+        const end = Math.min(total, offset + results.length);
+        resultsTitle.textContent = `Results • ${query} • ${start}-${end} of ${total}`;
+      } else {
+        resultsTitle.textContent = `Results • ${query}`;
+      }
+
+      if (!results || !results.length) {
+        const row = document.createElement("div");
+        row.className = "result-row";
+        row.innerHTML = `
+          <div class="result-title">
+            <div class="truncate">No results.</div>
+            <div class="muted">Try a different search.</div>
+          </div>
+          <div class="pill">0 seeds</div>
+          <button class="action-btn" disabled>Add</button>
+        `;
+        resultsList.appendChild(row);
+        return;
+      }
+
+      results.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "result-row";
+        const seeders = Number(item.seeders || 0);
+        const sizeBytes = Number(item.sizeBytes || 0);
+
+        row.innerHTML = `
+          <div class="result-title">
+            <div class="truncate">${item.title || ""}</div>
+            <div class="muted">${sizeBytes ? formatBytes(sizeBytes) : ""}</div>
+          </div>
+          <div class="pill">${seeders} seeds</div>
+          <button class="action-btn" data-magnet="${encodeURIComponent(item.magnetLink || "")}">Add</button>
+        `;
+        resultsList.appendChild(row);
+      });
+    };
+
     const renderTorrents = (torrents) => {
       tbody.innerHTML = "";
       if (!torrents.length) {
@@ -313,6 +809,8 @@
         const row = document.createElement("tr");
         const progress = Math.round(torrent.percentDone * 100);
         const size = torrent.sizeWhenDone || torrent.totalSize;
+        const statusCode = Number(torrent.statusCode ?? -1);
+        const isStopped = statusCode === 0;
         row.innerHTML = `
           <td>${torrent.name}</td>
           <td>${torrent.status}</td>
@@ -327,7 +825,17 @@
           <td>${formatBytes(size)}</td>
           <td>${formatEta(torrent.eta)}</td>
           <td>
-            <button class="action-btn danger" data-id="${torrent.id}">Delete</button>
+            <div class="torrent-actions">
+              <button class="action-icon" data-action="start" data-id="${torrent.id}" ${isStopped ? "" : "disabled"} aria-label="Start" title="Start">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+              <button class="action-icon" data-action="pause" data-id="${torrent.id}" ${isStopped ? "disabled" : ""} aria-label="Pause" title="Pause">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+              </button>
+              <button class="action-icon danger" data-action="delete" data-id="${torrent.id}" aria-label="Delete" title="Delete">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h5v2H3V5h5zm1 6h2v10h-2zm4 0h2v10h-2z"/></svg>
+              </button>
+            </div>
           </td>
         `;
         tbody.appendChild(row);
@@ -380,6 +888,54 @@
       }
     };
 
+    downloadsBtn.addEventListener("click", async () => {
+      setDownloadsOpen(true);
+      await loadDownloads();
+    });
+
+    downloadsClose.addEventListener("click", () => {
+      setDownloadsOpen(false);
+    });
+
+    downloadsRefresh.addEventListener("click", async () => {
+      await loadDownloads();
+    });
+
+    downloadsOverlay.addEventListener("click", (event) => {
+      if (event.target === downloadsOverlay) {
+        setDownloadsOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && downloadsOverlay.classList.contains("open")) {
+        setDownloadsOpen(false);
+      }
+    });
+
+    downloadsList.addEventListener("click", async (event) => {
+      const deleteBtn = event.target.closest("button[data-delete]");
+      if (!deleteBtn) return;
+
+      const encoded = deleteBtn.getAttribute("data-delete");
+      if (!encoded) return;
+
+      const name = decodeURIComponent(encoded);
+      const ok = confirm(`Delete '${name}' from disk?`);
+      if (!ok) return;
+
+      deleteBtn.disabled = true;
+      try {
+        await fetch(`/api/downloads/${encoded}`, { method: "DELETE" });
+        await loadDownloads();
+        await fetchDisk();
+      } catch (error) {
+        // ignore
+      } finally {
+        deleteBtn.disabled = false;
+      }
+    });
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const magnetLink = input.value.trim();
@@ -401,17 +957,113 @@
       }
     });
 
+    searchForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const query = searchInput.value.trim();
+      if (!query) return;
+
+      searchState.query = query;
+      searchState.offset = 0;
+      resultsPrev.disabled = true;
+      resultsNext.disabled = true;
+
+      searchBtn.disabled = true;
+      try {
+        const response = await fetch(`/api/search?q=${encodeURIComponent(query)}&offset=0&limit=${SEARCH_PAGE_SIZE}`);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          renderSearchResults(query, [], data && data.error ? data.error : "Search failed", null);
+          return;
+        }
+        renderSearchResults(query, data.results || [], null, data);
+      } catch (error) {
+        renderSearchResults(query, [], "Search failed", null);
+      } finally {
+        searchBtn.disabled = false;
+      }
+    });
+
+    const fetchSearchPage = async (offset) => {
+      const query = String(searchState.query || "").trim();
+      if (!query) return;
+
+      const safeOffset = Math.max(0, Math.floor(Number(offset || 0)));
+      resultsPrev.disabled = true;
+      resultsNext.disabled = true;
+
+      try {
+        const response = await fetch(`/api/search?q=${encodeURIComponent(query)}&offset=${safeOffset}&limit=${SEARCH_PAGE_SIZE}`);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          renderSearchResults(query, [], data && data.error ? data.error : "Search failed", null);
+          return;
+        }
+        renderSearchResults(query, data.results || [], null, data);
+      } catch (error) {
+        renderSearchResults(query, [], "Search failed", null);
+      }
+    };
+
+    resultsPrev.addEventListener("click", () => {
+      fetchSearchPage(Math.max(0, (searchState.offset || 0) - SEARCH_PAGE_SIZE));
+    });
+
+    resultsNext.addEventListener("click", () => {
+      fetchSearchPage((searchState.offset || 0) + SEARCH_PAGE_SIZE);
+    });
+
+    resultsClear.addEventListener("click", () => {
+      hideResults();
+    });
+
+    resultsList.addEventListener("click", async (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      const magnetEncoded = button.getAttribute("data-magnet");
+      if (!magnetEncoded) return;
+
+      const magnetLink = decodeURIComponent(magnetEncoded);
+      if (!magnetLink) return;
+
+      button.disabled = true;
+      try {
+        await fetch("/api/torrents", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ magnetLink }),
+        });
+        await fetchTorrents();
+      } catch (error) {
+        console.error("Failed to add searched torrent", error);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
     tbody.addEventListener("click", async (event) => {
       const button = event.target.closest("button");
       if (!button) return;
       const id = button.getAttribute("data-id");
       if (!id) return;
 
+      const action = button.getAttribute("data-action") || "delete";
+      if (button.disabled) return;
+
+      button.disabled = true;
+
       try {
-        await fetch(`/api/torrents/${id}`, { method: "DELETE" });
+        if (action === "start") {
+          await fetch(`/api/torrents/${id}/start`, { method: "POST" });
+        } else if (action === "pause") {
+          await fetch(`/api/torrents/${id}/pause`, { method: "POST" });
+        } else {
+          await fetch(`/api/torrents/${id}`, { method: "DELETE" });
+        }
         await fetchTorrents();
       } catch (error) {
-        console.error("Failed to delete torrent", error);
+        console.error("Failed to update torrent", error);
+      } finally {
+        button.disabled = false;
       }
     });
 

@@ -1,0 +1,26 @@
+# /etc/default/torrent-manager
+# Optional environment overrides for torrent-manager.service
+#
+# After editing, run:
+#   sudo systemctl daemon-reload
+#   sudo systemctl restart torrent-manager.service
+
+# Web UI port (service file defaults to 80)
+# PORT=80
+
+# Where downloaded files are stored (defaults to /srv/torrents)
+# TORRENT_DATA_DIR=/srv/torrents
+
+# Where torrent-manager stores its state.json (defaults to /var/lib/torrent-manager)
+# STATE_DIR=/var/lib/torrent-manager
+
+# Transmission RPC endpoint (defaults to 127.0.0.1:9091)
+# TRANSMISSION_HOST=127.0.0.1
+# TRANSMISSION_PORT=9091
+
+# Torznab search (Jackett/Prowlarr). If unset, /api/search returns 501.
+# TORZNAB_URL=
+# TORZNAB_API_KEY=
+
+# Optional: search request timeout in ms (default 16000)
+# SEARCH_TIMEOUT_MS=16000
