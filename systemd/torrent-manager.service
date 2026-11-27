@@ -6,11 +6,12 @@ Wants=network-online.target
 [Service]
 Type=simple
 User=simon
-WorkingDirectory=/home/simon/projects/torrent-manager
-ExecStart=/usr/bin/node /home/simon/projects/torrent-manager/src/server.js
+WorkingDirectory=/home/simon/projects/dreamquest/projects/torrent-manager
+ExecStart=/usr/bin/node /home/simon/projects/dreamquest/projects/torrent-manager/src/server.js
 Restart=on-failure
 AmbientCapabilities=CAP_NET_BIND_SERVICE
 CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+EnvironmentFile=-/etc/default/torrent-manager
 Environment=NODE_ENV=production
 Environment=PORT=80
 Environment=TORRENT_DATA_DIR=/srv/torrents

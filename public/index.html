@@ -22,55 +22,59 @@
       font-family: "Inter", "Segoe UI", system-ui, sans-serif;
     }
 
+    /* Mobile-first base: designed to fit a 320px-wide viewport with no
+       horizontal overflow. Wider layouts are progressively restored via
+       min-width media queries below. */
+
     body {
       margin: 0;
-      padding: 0;
+      padding: 12px 8px;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: flex-start;
-      padding: 40px 16px;
     }
 
     .container {
-      width: min(960px, 100%);
+      width: 100%;
+      max-width: 960px;
       background: var(--panel);
-      border-radius: 16px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      padding: 24px;
+      padding: 12px;
       box-shadow: 0 30px 60px rgba(2, 6, 23, 0.4);
     }
 
     header {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 24px;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
     }
 
     h1 {
-      font-size: 24px;
+      font-size: 22px;
       margin: 0;
     }
 
     .status-chip {
       font-size: 12px;
-      padding: 6px 10px;
-      border-radius: 999px;
+      border-radius: 14px;
       background: var(--panel-2);
       color: var(--muted);
       border: 1px solid var(--border);
       display: flex;
-      align-items: center;
+      flex-direction: column;
       gap: 10px;
-      min-width: 320px;
+      width: 100%;
       padding: 10px 12px;
     }
 
+    /* Only meaningful when the chip is laid out as a single row (tablet+). */
     .chip-divider {
+      display: none;
       width: 1px;
       height: 22px;
       background: var(--border);
@@ -80,8 +84,20 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      min-width: 0;
+    }
+
+    .health-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
       white-space: nowrap;
-      flex: 0 0 auto;
+      min-width: 0;
+    }
+
+    /* Hostname is dropped on narrow screens; not essential and the longest,
+       least predictable piece of text in the header. */
+    .host-extra {
+      display: none;
     }
 
     .dot {
@@ -89,20 +105,248 @@
       height: 8px;
       border-radius: 999px;
       background: #64748b;
+      flex: 0 0 auto;
     }
 
     .chip-disk {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      min-width: 180px;
-      flex: 1 1 auto;
+      width: 100%;
     }
 
     .disk-line {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .disk-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .disk-text-value {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .icon-btn:hover {
+      border-color: rgba(148, 163, 184, 0.65);
+      background: rgba(15, 23, 42, 0.35);
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+      opacity: 0.9;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      z-index: 50;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-height: min(85vh, 760px);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 30px 60px rgba(2, 6, 23, 0.55);
+    }
+
+    .modal-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .modal-body {
+      padding: 10px 12px 12px;
+      overflow: auto;
+    }
+
+    .file-list {
+      display: flex;
+      flex-direction: column;
       gap: 10px;
+    }
+
+    .file-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .file-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .truncate {
+      white-space: normal;
+      overflow: visible;
+      text-overflow: unset;
+      overflow-wrap: anywhere;
+    }
+
+    /* Shared by the modal header and each downloads-list row: on mobile the
+       button group becomes a full-width row split evenly between buttons. */
+    .file-actions {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .file-actions > * {
+      flex: 1 1 0;
+    }
+
+    .folder-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .folder-chip {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.4);
+      overflow: hidden;
+      max-width: 100%;
+    }
+
+    .folder-chip.active {
+      border-color: var(--accent);
+      background: rgba(34, 197, 94, 0.12);
+    }
+
+    .folder-chip button {
+      width: auto;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 10px;
+    }
+
+    .folder-chip .chip-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .folder-chip .chip-count {
+      color: var(--muted);
+      margin-left: 4px;
+    }
+
+    .folder-chip .chip-tool {
+      color: var(--muted);
+      padding: 6px 8px;
+      border-left: 1px solid var(--border);
+    }
+
+    .folder-chip .chip-tool:hover {
+      color: var(--text);
+    }
+
+    .folder-chip .chip-tool.danger:hover {
+      color: var(--danger);
+    }
+
+    .folder-chip.add button {
+      color: var(--accent);
+    }
+
+    .folder-tag {
+      display: inline-block;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 0 8px;
+      margin-right: 6px;
+      font-size: 11px;
+    }
+
+    .folder-select {
+      min-width: 0;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      font-size: 12px;
+      padding: 7px 8px;
+    }
+
+    .downloads-error {
+      color: var(--danger);
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    a.action-btn {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .disk-bar {
@@ -126,12 +370,14 @@
 
     form {
       display: flex;
-      gap: 12px;
-      margin-bottom: 24px;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
     }
 
     input[type="text"] {
-      flex: 1;
+      width: 100%;
+      min-width: 0;
       padding: 12px 14px;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -140,6 +386,7 @@
     }
 
     button {
+      width: 100%;
       padding: 12px 18px;
       border-radius: 10px;
       border: none;
@@ -154,31 +401,61 @@
       cursor: not-allowed;
     }
 
+    /* Torrent list: mobile-first card layout. Each <tr> becomes a card and
+       each <td> a labeled row inside it; restored to a real table at
+       min-width: 860px below. */
     table {
       width: 100%;
       border-collapse: collapse;
-      background: var(--panel-2);
-      border-radius: 12px;
-      overflow: hidden;
     }
 
-    th, td {
-      padding: 12px 14px;
-      text-align: left;
+    table, tbody, tr, td {
+      display: block;
+      width: 100%;
+    }
+
+    thead {
+      display: none;
+    }
+
+    tbody tr {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px 12px;
+      margin-bottom: 10px;
+    }
+
+    tbody tr:last-child {
+      margin-bottom: 0;
+    }
+
+    td {
       border-bottom: 1px solid var(--border);
+      padding: 8px 0;
       font-size: 14px;
     }
 
-    th {
-      text-transform: uppercase;
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      background: rgba(15, 23, 42, 0.8);
+    td:last-child {
+      border-bottom: none;
     }
 
-    tr:last-child td {
-      border-bottom: none;
+    /* The name column is the one place a single unbroken run of text (a
+       filename with no spaces) can be arbitrarily long, so it alone needs
+       to allow mid-word breaks. Other columns should wrap at word
+       boundaries only, or "Downloading" fractures mid-word for no reason. */
+    td.name-cell {
+      overflow-wrap: anywhere;
+    }
+
+    td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
     }
 
     .progress {
@@ -205,12 +482,349 @@
       border: 1px solid var(--border);
       color: var(--text);
       font-size: 12px;
-      padding: 6px 10px;
+      padding: 8px 10px;
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .torrent-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+
+    .action-icon {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .action-icon:hover {
+      border-color: rgba(148, 163, 184, 0.65);
+      background: rgba(15, 23, 42, 0.35);
+    }
+
+    .action-icon:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .action-icon svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+      opacity: 0.92;
     }
 
     .danger {
       border-color: rgba(248, 113, 113, 0.5);
       color: var(--danger);
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stack form {
+      margin-bottom: 0;
+    }
+
+    .results {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .results-header {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    /* Prev 5 / Next 5 / Clear share a full-width row in equal thirds. */
+    .results-actions {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .results-actions > * {
+      flex: 1 1 0;
+    }
+
+    .results-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .result-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .result-row:last-child {
+      border-bottom: none;
+    }
+
+    .result-row .pill {
+      align-self: flex-start;
+      white-space: nowrap;
+    }
+
+    .result-row button {
+      width: 100%;
+    }
+
+    .result-title {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.4);
+      justify-content: center;
+    }
+
+    /* ===== Tablet and up: restore row-based layouts ===== */
+    @media (min-width: 640px) {
+      body {
+        padding: 40px 16px;
+      }
+
+      .container {
+        padding: 24px;
+        border-radius: 16px;
+      }
+
+      header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .status-chip {
+        flex-direction: row;
+        align-items: center;
+        width: auto;
+        min-width: 320px;
+        border-radius: 999px;
+      }
+
+      .chip-divider {
+        display: block;
+      }
+
+      .chip-health {
+        flex: 0 0 auto;
+      }
+
+      .host-extra {
+        display: inline;
+      }
+
+      .chip-disk {
+        flex: 1 1 auto;
+        min-width: 180px;
+        width: auto;
+      }
+
+      .disk-line {
+        flex-wrap: nowrap;
+      }
+
+      .modal-overlay {
+        padding: 18px;
+      }
+
+      .modal {
+        width: min(860px, 100%);
+        border-radius: 16px;
+      }
+
+      .modal-header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 16px;
+      }
+
+      .modal-body {
+        padding: 12px 16px 16px;
+      }
+
+      .file-actions {
+        width: auto;
+      }
+
+      .file-actions > * {
+        flex: 0 0 auto;
+      }
+
+      .file-row {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .truncate {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        overflow-wrap: normal;
+      }
+
+      form {
+        flex-direction: row;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+
+      input[type="text"] {
+        width: auto;
+        flex: 1;
+      }
+
+      button {
+        width: auto;
+      }
+
+      .results-header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .results-actions {
+        width: auto;
+      }
+
+      .results-actions > * {
+        flex: 0 0 auto;
+      }
+
+      .result-row {
+        display: grid;
+        grid-template-columns: 1fr 110px 120px;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .result-row .pill {
+        align-self: center;
+      }
+
+      .result-row button {
+        width: auto;
+      }
+    }
+
+    /* ===== Desktop: restore the real table =====
+       Needs enough room for the fixed secondary columns (640px) plus a
+       usable name column, or the name column collapses to ~0 and text
+       wraps character-by-character. */
+    @media (min-width: 860px) {
+      table {
+        display: table;
+        table-layout: fixed;
+        background: var(--panel-2);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      thead {
+        display: table-header-group;
+      }
+
+      tbody {
+        display: table-row-group;
+      }
+
+      tr {
+        display: table-row;
+      }
+
+      td, th {
+        display: table-cell;
+        width: auto;
+      }
+
+      tbody tr {
+        background: none;
+        border: none;
+        border-radius: 0;
+        padding: 0;
+        margin-bottom: 0;
+      }
+
+      td {
+        padding: 12px 14px;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      td[data-label]::before {
+        content: none;
+      }
+
+      th {
+        text-align: left;
+        text-transform: uppercase;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        background: rgba(15, 23, 42, 0.8);
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      th:nth-child(2), td:nth-child(2) { width: 90px; }
+      th:nth-child(3), td:nth-child(3) { width: 130px; }
+      th:nth-child(4), td:nth-child(4) { width: 110px; }
+      th:nth-child(5), td:nth-child(5) { width: 90px; }
+      th:nth-child(6), td:nth-child(6) { width: 90px; }
+      th:nth-child(7), td:nth-child(7) { width: 130px; }
     }
   </style>
 </head>
@@ -224,18 +838,64 @@
       <div class="status-chip" id="status-chip">
         <div class="chip-health">
           <span class="dot" id="health-dot"></span>
-          <span id="health">Checking…</span>
+          <span id="health" class="health-text">Checking…</span>
         </div>
         <div class="chip-divider"></div>
         <div class="chip-disk" id="disk-chip">
           <div class="disk-line">
             <span class="muted">Disk free</span>
-            <span id="disk-text">—</span>
+            <span class="disk-actions">
+              <span id="disk-text" class="disk-text-value">—</span>
+              <button class="icon-btn" id="downloads-btn" type="button" title="Manage downloads" aria-label="Manage downloads">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm0 2.5L18.5 9H14zM6 20V4h7v6h6v10z"/>
+                </svg>
+              </button>
+            </span>
           </div>
           <div class="disk-bar"><span id="disk-bar-fill"></span></div>
         </div>
       </div>
     </header>
+
+    <div class="modal-overlay" id="downloads-overlay" role="presentation">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="downloads-title">
+        <div class="modal-header">
+          <div>
+            <div class="modal-title" id="downloads-title">Downloads</div>
+            <div class="muted" id="downloads-subtitle">Loading…</div>
+          </div>
+          <div class="file-actions">
+            <button class="action-btn" id="downloads-refresh" type="button">Refresh</button>
+            <button class="action-btn" id="downloads-close" type="button">Close</button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <div class="folder-bar" id="folder-bar"></div>
+          <div class="downloads-error" id="downloads-error" hidden></div>
+          <div class="file-list" id="downloads-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <form id="search-form">
+        <input type="text" id="search-input" placeholder="Search torrents" autocomplete="off" required />
+        <button type="submit" id="search-btn">Search</button>
+      </form>
+
+      <div class="results" id="search-results" style="display: none;">
+        <div class="results-header">
+          <div class="muted" id="results-title">Results</div>
+          <div class="results-actions">
+            <button class="action-btn" id="results-prev" type="button" disabled>Prev 5</button>
+            <button class="action-btn" id="results-next" type="button" disabled>Next 5</button>
+            <button class="action-btn" id="results-clear" type="button">Clear</button>
+          </div>
+        </div>
+        <div class="results-list" id="results-list"></div>
+      </div>
+    </div>
 
     <form id="magnet-form">
       <input type="text" id="magnet-input" placeholder="Paste magnet link" autocomplete="off" required />
@@ -272,6 +932,40 @@
     const diskText = document.getElementById("disk-text");
     const diskFill = document.getElementById("disk-bar-fill");
     const diskChip = document.getElementById("disk-chip");
+    const downloadsBtn = document.getElementById("downloads-btn");
+    const downloadsOverlay = document.getElementById("downloads-overlay");
+    const downloadsList = document.getElementById("downloads-list");
+    const downloadsClose = document.getElementById("downloads-close");
+    const downloadsRefresh = document.getElementById("downloads-refresh");
+    const downloadsSubtitle = document.getElementById("downloads-subtitle");
+    const folderBar = document.getElementById("folder-bar");
+    const downloadsError = document.getElementById("downloads-error");
+
+    // "" = everything, "/unsorted" = base folder only, otherwise a folder name.
+    // Folder names can't contain "/", so the sentinels never clash with one.
+    const ALL_FILTER = "";
+    const UNSORTED_FILTER = "/unsorted";
+    const downloadsState = { items: [], folders: [], filter: ALL_FILTER };
+
+    const searchForm = document.getElementById("search-form");
+    const searchInput = document.getElementById("search-input");
+    const searchBtn = document.getElementById("search-btn");
+    const resultsBox = document.getElementById("search-results");
+    const resultsTitle = document.getElementById("results-title");
+    const resultsList = document.getElementById("results-list");
+    const resultsClear = document.getElementById("results-clear");
+    const resultsPrev = document.getElementById("results-prev");
+    const resultsNext = document.getElementById("results-next");
+
+    const SEARCH_PAGE_SIZE = 5;
+    const searchState = {
+      query: "",
+      offset: 0,
+      limit: SEARCH_PAGE_SIZE,
+      total: 0,
+      hasPrev: false,
+      hasNext: false,
+    };
 
     const formatBytes = (bytes) => {
       if (!bytes) return "0 B";
@@ -300,6 +994,270 @@
       return `${seconds}s`;
     };
 
+    const formatDateTime = (epochMs) => {
+      if (!epochMs) return "";
+      try {
+        return new Date(epochMs).toLocaleString();
+      } catch (error) {
+        return "";
+      }
+    };
+
+    const escapeHtml = (value) =>
+      String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      })[ch]);
+
+    const showDownloadsError = (message) => {
+      downloadsError.textContent = message || "";
+      downloadsError.hidden = !message;
+    };
+
+    const setDownloadsOpen = (open) => {
+      downloadsOverlay.classList.toggle("open", Boolean(open));
+    };
+
+    const renderFolderBar = () => {
+      const { items, folders, filter } = downloadsState;
+      const unsortedCount = items.filter((item) => !item.folder).length;
+
+      const chip = (value, label, count, tools) => `
+        <span class="folder-chip${filter === value ? " active" : ""}">
+          <button type="button" data-filter="${escapeHtml(value)}" title="Show ${escapeHtml(label)}">
+            <span class="chip-label">${escapeHtml(label)}</span><span class="chip-count">${count}</span>
+          </button>
+          ${tools || ""}
+        </span>
+      `;
+
+      folderBar.innerHTML = [
+        chip(ALL_FILTER, "All", items.length),
+        chip(UNSORTED_FILTER, "Unsorted", unsortedCount),
+        ...folders.map((folder) => {
+          const name = escapeHtml(folder.name);
+          return chip(folder.name, folder.name, folder.count, `
+            <button type="button" class="chip-tool" data-rename-folder="${name}" title="Rename ${name}" aria-label="Rename ${name}">✎</button>
+            <button type="button" class="chip-tool danger" data-remove-folder="${name}" title="Remove ${name}" aria-label="Remove ${name}">✕</button>
+          `);
+        }),
+        `<span class="folder-chip add"><button type="button" data-add-folder title="Add folder">+ Folder</button></span>`,
+      ].join("");
+    };
+
+    const renderDownloads = () => {
+      const { folders, filter } = downloadsState;
+      renderFolderBar();
+      downloadsList.innerHTML = "";
+
+      const items = downloadsState.items.filter((item) => {
+        if (filter === ALL_FILTER) return true;
+        if (filter === UNSORTED_FILTER) return !item.folder;
+        return item.folder === filter;
+      });
+
+      if (!items.length) {
+        const empty = document.createElement("div");
+        empty.className = "file-row";
+        empty.innerHTML = `
+          <div class="file-meta">
+            <div class="truncate">No downloads found.</div>
+            <div class="muted">${filter === ALL_FILTER ? "Nothing in the base folder yet." : "Nothing here yet."}</div>
+          </div>
+          <div class="file-actions">
+            <button class="action-btn" disabled>Download</button>
+            <button class="action-btn danger" disabled>Delete</button>
+          </div>
+        `;
+        downloadsList.appendChild(empty);
+        return;
+      }
+
+      items.forEach((item) => {
+        const name = String(item.name || "");
+        const folder = String(item.folder || "");
+        const type = String(item.type || "other");
+        const mtime = formatDateTime(Number(item.mtimeMs || 0));
+        const sizeBytes = Number(item.sizeBytes || 0);
+        const metaBits = [type === "directory" ? "folder" : type, mtime].filter(Boolean);
+        if (type === "file" && sizeBytes > 0) {
+          metaBits.unshift(formatBytes(sizeBytes));
+        }
+
+        const row = document.createElement("div");
+        row.className = "file-row";
+
+        const encoded = encodeURIComponent(name);
+        const folderQuery = folder ? `?folder=${encodeURIComponent(folder)}` : "";
+        const options = [
+          `<option value=""${folder ? "" : " selected"}>Unsorted</option>`,
+          ...folders.map((entry) => `<option value="${escapeHtml(entry.name)}"${entry.name === folder ? " selected" : ""}>${escapeHtml(entry.name)}</option>`),
+        ].join("");
+
+        row.innerHTML = `
+          <div class="file-meta">
+            <div class="truncate" title="${escapeHtml(name)}">${escapeHtml(name)}</div>
+            <div class="muted">${folder ? `<span class="folder-tag">${escapeHtml(folder)}</span>` : ""}${escapeHtml(metaBits.join(" • "))}</div>
+          </div>
+          <div class="file-actions">
+            <select class="folder-select" data-move="${encoded}" data-from="${escapeHtml(folder)}" aria-label="Folder for ${escapeHtml(name)}" title="Move to folder" ${folders.length ? "" : "disabled"}>${options}</select>
+            <a class="action-btn" href="/api/downloads/${encoded}/download${folderQuery}" rel="noopener">Download</a>
+            <button class="action-btn danger" type="button" data-delete="${encoded}" data-from="${escapeHtml(folder)}">Delete</button>
+          </div>
+        `;
+
+        downloadsList.appendChild(row);
+      });
+    };
+
+    const loadDownloads = async () => {
+      downloadsSubtitle.textContent = "Loading…";
+
+      try {
+        const response = await fetch("/api/downloads");
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data || !data.ok) {
+          downloadsSubtitle.textContent = "Failed to load.";
+          downloadsState.items = [];
+          renderDownloads();
+          return;
+        }
+
+        const hidden = Number(data.hiddenCount || 0);
+        downloadsSubtitle.textContent = [
+          data.baseDir ? `Base: ${data.baseDir}` : "",
+          hidden ? `${hidden} incomplete hidden` : "",
+        ].filter(Boolean).join(" • ");
+        downloadsState.items = data.items || [];
+        downloadsState.folders = data.folders || [];
+        const filter = downloadsState.filter;
+        if (filter !== ALL_FILTER && filter !== UNSORTED_FILTER && !downloadsState.folders.some((folder) => folder.name === filter)) {
+          downloadsState.filter = ALL_FILTER;
+        }
+        renderDownloads();
+      } catch (error) {
+        downloadsSubtitle.textContent = "Failed to load.";
+        downloadsState.items = [];
+        renderDownloads();
+      }
+    };
+
+    // Sends a JSON request for the downloads popup, shows any error message
+    // and reloads the list either way.
+    const downloadsRequest = async (url, method, body) => {
+      showDownloadsError("");
+      try {
+        const response = await fetch(url, {
+          method,
+          headers: body ? { "Content-Type": "application/json" } : undefined,
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          showDownloadsError((data && data.error) || `Request failed (${response.status})`);
+        }
+        return response.ok;
+      } catch (error) {
+        showDownloadsError("Request failed");
+        return false;
+      } finally {
+        await loadDownloads();
+      }
+    };
+
+    const showResults = () => {
+      resultsBox.style.display = "block";
+    };
+
+    const hideResults = () => {
+      resultsBox.style.display = "none";
+      resultsList.innerHTML = "";
+      resultsTitle.textContent = "Results";
+      resultsPrev.disabled = true;
+      resultsNext.disabled = true;
+      searchState.query = "";
+      searchState.offset = 0;
+      searchState.total = 0;
+      searchState.hasPrev = false;
+      searchState.hasNext = false;
+    };
+
+    const renderSearchResults = (query, results, errorMessage, meta) => {
+      resultsList.innerHTML = "";
+      showResults();
+
+      const offset = meta && Number.isFinite(meta.offset) ? meta.offset : 0;
+      const limit = meta && Number.isFinite(meta.limit) ? meta.limit : SEARCH_PAGE_SIZE;
+      const total = meta && Number.isFinite(meta.total) ? meta.total : 0;
+      const hasPrev = meta && typeof meta.hasPrev === "boolean" ? meta.hasPrev : offset > 0;
+      const hasNext = meta && typeof meta.hasNext === "boolean" ? meta.hasNext : offset + limit < total;
+
+      searchState.query = query;
+      searchState.offset = offset;
+      searchState.limit = limit;
+      searchState.total = total;
+      searchState.hasPrev = hasPrev;
+      searchState.hasNext = hasNext;
+
+      resultsPrev.disabled = !hasPrev;
+      resultsNext.disabled = !hasNext;
+
+      if (errorMessage) {
+        resultsTitle.textContent = `Results • ${query}`;
+        const row = document.createElement("div");
+        row.className = "result-row";
+        row.innerHTML = `
+          <div class="result-title">
+            <div class="truncate">${errorMessage}</div>
+            <div class="muted">Search may not be configured on the server.</div>
+          </div>
+          <div class="pill">—</div>
+          <button class="action-btn" disabled> Add </button>
+        `;
+        resultsList.appendChild(row);
+        return;
+      }
+
+      if (total > 0 && results && results.length) {
+        const start = Math.min(total, offset + 1);
+        const end = Math.min(total, offset + results.length);
+        resultsTitle.textContent = `Results • ${query} • ${start}-${end} of ${total}`;
+      } else {
+        resultsTitle.textContent = `Results • ${query}`;
+      }
+
+      if (!results || !results.length) {
+        const row = document.createElement("div");
+        row.className = "result-row";
+        row.innerHTML = `
+          <div class="result-title">
+            <div class="truncate">No results.</div>
+            <div class="muted">Try a different search.</div>
+          </div>
+          <div class="pill">0 seeds</div>
+          <button class="action-btn" disabled>Add</button>
+        `;
+        resultsList.appendChild(row);
+        return;
+      }
+
+      results.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "result-row";
+        const seeders = Number(item.seeders || 0);
+        const sizeBytes = Number(item.sizeBytes || 0);
+
+        row.innerHTML = `
+          <div class="result-title">
+            <div class="truncate">${item.title || ""}</div>
+            <div class="muted">${sizeBytes ? formatBytes(sizeBytes) : ""}</div>
+          </div>
+          <div class="pill">${seeders} seeds</div>
+          <button class="action-btn" data-magnet="${encodeURIComponent(item.magnetLink || "")}">Add</button>
+        `;
+        resultsList.appendChild(row);
+      });
+    };
+
     const renderTorrents = (torrents) => {
       tbody.innerHTML = "";
       if (!torrents.length) {
@@ -313,21 +1271,33 @@
         const row = document.createElement("tr");
         const progress = Math.round(torrent.percentDone * 100);
         const size = torrent.sizeWhenDone || torrent.totalSize;
+        const statusCode = Number(torrent.statusCode ?? -1);
+        const isStopped = statusCode === 0;
         row.innerHTML = `
-          <td>${torrent.name}</td>
-          <td>${torrent.status}</td>
-          <td>
+          <td class="name-cell" data-label="Name">${torrent.name}</td>
+          <td data-label="Status">${torrent.status}</td>
+          <td data-label="Progress">
             <div class="progress"><span style="width: ${progress}%"></span></div>
             <div class="muted">${progress}%</div>
           </td>
-          <td>
+          <td data-label="Speed">
             <div>${formatSpeed(torrent.rateDownload)}</div>
             <div class="muted">Up ${formatSpeed(torrent.rateUpload)}</div>
           </td>
-          <td>${formatBytes(size)}</td>
-          <td>${formatEta(torrent.eta)}</td>
+          <td data-label="Size">${formatBytes(size)}</td>
+          <td data-label="ETA">${formatEta(torrent.eta)}</td>
           <td>
-            <button class="action-btn danger" data-id="${torrent.id}">Delete</button>
+            <div class="torrent-actions">
+              <button class="action-icon" data-action="start" data-id="${torrent.id}" ${isStopped ? "" : "disabled"} aria-label="Start" title="Start">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+              <button class="action-icon" data-action="pause" data-id="${torrent.id}" ${isStopped ? "disabled" : ""} aria-label="Pause" title="Pause">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+              </button>
+              <button class="action-icon danger" data-action="delete" data-id="${torrent.id}" aria-label="Delete" title="Delete">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h5v2H3V5h5zm1 6h2v10h-2zm4 0h2v10h-2z"/></svg>
+              </button>
+            </div>
           </td>
         `;
         tbody.appendChild(row);
@@ -349,7 +1319,7 @@
         const response = await fetch("/api/health");
         const data = await response.json();
         if (data.ok) {
-          health.textContent = `Online • ${data.hostname}`;
+          health.innerHTML = `Online<span class="host-extra"> • ${data.hostname}</span>`;
           health.style.color = "#e5e7eb";
           healthDot.style.background = "#22c55e";
         }
@@ -380,6 +1350,100 @@
       }
     };
 
+    downloadsBtn.addEventListener("click", async () => {
+      showDownloadsError("");
+      setDownloadsOpen(true);
+      await loadDownloads();
+    });
+
+    downloadsClose.addEventListener("click", () => {
+      setDownloadsOpen(false);
+    });
+
+    downloadsRefresh.addEventListener("click", async () => {
+      await loadDownloads();
+    });
+
+    downloadsOverlay.addEventListener("click", (event) => {
+      if (event.target === downloadsOverlay) {
+        setDownloadsOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && downloadsOverlay.classList.contains("open")) {
+        setDownloadsOpen(false);
+      }
+    });
+
+    downloadsList.addEventListener("click", async (event) => {
+      const deleteBtn = event.target.closest("button[data-delete]");
+      if (!deleteBtn) return;
+
+      const encoded = deleteBtn.getAttribute("data-delete");
+      if (!encoded) return;
+
+      const name = decodeURIComponent(encoded);
+      const ok = confirm(`Delete '${name}' from disk?`);
+      if (!ok) return;
+
+      const folder = deleteBtn.getAttribute("data-from") || "";
+      const folderQuery = folder ? `?folder=${encodeURIComponent(folder)}` : "";
+      deleteBtn.disabled = true;
+      await downloadsRequest(`/api/downloads/${encoded}${folderQuery}`, "DELETE");
+      await fetchDisk();
+    });
+
+    downloadsList.addEventListener("change", async (event) => {
+      const select = event.target.closest("select[data-move]");
+      if (!select) return;
+
+      const name = decodeURIComponent(select.getAttribute("data-move") || "");
+      const from = select.getAttribute("data-from") || "";
+      const to = select.value;
+      if (!name || from === to) return;
+
+      select.disabled = true;
+      await downloadsRequest("/api/downloads/move", "POST", { name, from, to });
+    });
+
+    folderBar.addEventListener("click", async (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+
+      if (button.hasAttribute("data-filter")) {
+        downloadsState.filter = button.getAttribute("data-filter");
+        renderDownloads();
+        return;
+      }
+
+      if (button.hasAttribute("data-add-folder")) {
+        const name = (prompt("New folder name (e.g. movies):") || "").trim();
+        if (!name) return;
+        await downloadsRequest("/api/folders", "POST", { name });
+        return;
+      }
+
+      const renaming = button.getAttribute("data-rename-folder");
+      if (renaming) {
+        const name = (prompt(`Rename '${renaming}' to:\n(Jellyfin libraries pointing at the old folder will need updating.)`, renaming) || "").trim();
+        if (!name || name === renaming) return;
+        const wasShowing = downloadsState.filter === renaming;
+        if (await downloadsRequest(`/api/folders/${encodeURIComponent(renaming)}`, "PATCH", { name }) && wasShowing) {
+          downloadsState.filter = name;
+          renderDownloads();
+        }
+        return;
+      }
+
+      const removing = button.getAttribute("data-remove-folder");
+      if (removing) {
+        const ok = confirm(`Remove folder '${removing}'?\n\nIts contents will be moved back to Unsorted. Nothing is deleted.`);
+        if (!ok) return;
+        await downloadsRequest(`/api/folders/${encodeURIComponent(removing)}`, "DELETE");
+      }
+    });
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const magnetLink = input.value.trim();
@@ -401,17 +1465,113 @@
       }
     });
 
+    searchForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const query = searchInput.value.trim();
+      if (!query) return;
+
+      searchState.query = query;
+      searchState.offset = 0;
+      resultsPrev.disabled = true;
+      resultsNext.disabled = true;
+
+      searchBtn.disabled = true;
+      try {
+        const response = await fetch(`/api/search?q=${encodeURIComponent(query)}&offset=0&limit=${SEARCH_PAGE_SIZE}`);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          renderSearchResults(query, [], data && data.error ? data.error : "Search failed", null);
+          return;
+        }
+        renderSearchResults(query, data.results || [], null, data);
+      } catch (error) {
+        renderSearchResults(query, [], "Search failed", null);
+      } finally {
+        searchBtn.disabled = false;
+      }
+    });
+
+    const fetchSearchPage = async (offset) => {
+      const query = String(searchState.query || "").trim();
+      if (!query) return;
+
+      const safeOffset = Math.max(0, Math.floor(Number(offset || 0)));
+      resultsPrev.disabled = true;
+      resultsNext.disabled = true;
+
+      try {
+        const response = await fetch(`/api/search?q=${encodeURIComponent(query)}&offset=${safeOffset}&limit=${SEARCH_PAGE_SIZE}`);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          renderSearchResults(query, [], data && data.error ? data.error : "Search failed", null);
+          return;
+        }
+        renderSearchResults(query, data.results || [], null, data);
+      } catch (error) {
+        renderSearchResults(query, [], "Search failed", null);
+      }
+    };
+
+    resultsPrev.addEventListener("click", () => {
+      fetchSearchPage(Math.max(0, (searchState.offset || 0) - SEARCH_PAGE_SIZE));
+    });
+
+    resultsNext.addEventListener("click", () => {
+      fetchSearchPage((searchState.offset || 0) + SEARCH_PAGE_SIZE);
+    });
+
+    resultsClear.addEventListener("click", () => {
+      hideResults();
+    });
+
+    resultsList.addEventListener("click", async (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      const magnetEncoded = button.getAttribute("data-magnet");
+      if (!magnetEncoded) return;
+
+      const magnetLink = decodeURIComponent(magnetEncoded);
+      if (!magnetLink) return;
+
+      button.disabled = true;
+      try {
+        await fetch("/api/torrents", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ magnetLink }),
+        });
+        await fetchTorrents();
+      } catch (error) {
+        console.error("Failed to add searched torrent", error);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
     tbody.addEventListener("click", async (event) => {
       const button = event.target.closest("button");
       if (!button) return;
       const id = button.getAttribute("data-id");
       if (!id) return;
 
+      const action = button.getAttribute("data-action") || "delete";
+      if (button.disabled) return;
+
+      button.disabled = true;
+
       try {
-        await fetch(`/api/torrents/${id}`, { method: "DELETE" });
+        if (action === "start") {
+          await fetch(`/api/torrents/${id}/start`, { method: "POST" });
+        } else if (action === "pause") {
+          await fetch(`/api/torrents/${id}/pause`, { method: "POST" });
+        } else {
+          await fetch(`/api/torrents/${id}`, { method: "DELETE" });
+        }
         await fetchTorrents();
       } catch (error) {
-        console.error("Failed to delete torrent", error);
+        console.error("Failed to update torrent", error);
+      } finally {
+        button.disabled = false;
       }
     });
 
